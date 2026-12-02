@@ -408,3 +408,30 @@ SwiftUI 因此每秒 5 次重绘菜单栏图标（主线程上 NSButtonCell 解�
 - 不含 16/32 px 版本：带上时 macOS 27 会给小图标套灰框；去掉后由系统从大图缩放，256–16 px 渲染均正常。
 - 菜单栏图标不变（单色 SF Symbol）。构建和签名校验通过。
 - 用户在 M4 上更新 App 后确认图标显示正常（2026-11-24）。
+
+## 更换路由器：局域网改为 192.168.18.*（2026-12-02）
+
+换路由器后网段从 `192.168.1.*` 变为 `192.168.18.*`：M2 = `192.168.18.8`（原 `.1.2`），M4 = `192.168.18.6`
+（原 `.1.4`，有线网卡 MAC `d0:11:e5:1d:ad:22`）。“M4 Mic” 连不上，语音输入快捷键也没反应。
+
+写死旧 IP、需要改的地方：
+
+| 位置 | 改法 |
+|---|---|
+| M2 已安装驱动的 `SenderAddress` | `scripts/install-driver.sh --set SenderAddress=192.168.18.6`（要在终端.app 里运行，`!` 方式没有 tty，sudo 读不到密码） |
+| 仓库默认 `driver/Info.plist.in`、README、脚本注释 | 已改为新地址（718c275） |
+| M2 的 BTT 网页服务器监听地址 `BTTHTTPServerListenInterface` | 退出 BTT → `defaults write com.hegenberg.BetterTouchTool BTTHTTPServerListenInterface -string 192.168.18.8` → 重新打开。旧地址不存在时 BTT 不报错，12366 端口直接不监听 |
+| M4 的 BTT 快捷键动作里的 URL | `http://192.168.18.8:12366/trigger_named/?trigger_name=LeftCmdVoice`（用户在 M4 上手动改） |
+
+发送端 App 不存任何 IP，不用改。
+
+- 找 M4 新地址：M2 上 `sender/.build/release/netmic-probe --discover`（广播发现）。改完后 `--stats 3 --sender 192.168.18.6`：
+  601 包、丢包 0、抖动 0.08 ms。
+- 顺带修了构建问题：只改 `Info.plist.in` 时 NetMic 不重新链接，POST_BUILD 的 codesign 不执行，bundle 签名与 plist
+  不符，`install-driver.sh` 的签名检查拒绝安装。`CMakeLists.txt` 给 NetMic 加了 `LINK_DEPENDS` 指向生成的 plist。
+  局限：plist 改动与上一次链接在同一秒内时仍可能漏签（make 按秒比较时间戳）。
+- 用户确认语音输入快捷键恢复（2026-12-02）。
+
+经验：
+- 换网段后按这张表逐项改；建议在路由器里给 M2、M4 都做 DHCP 静态绑定。
+- 语音输入没反应时，先在 M4 上 curl M2 的 `:12366`：连不上（`000`）多半是 BTT 监听地址或 URL 里的 IP 过期。
