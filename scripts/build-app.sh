@@ -2,7 +2,7 @@
 # Builds the menu-bar sender and wraps it into sender/build/NetMicSender.app (ad-hoc signed;
 # shown as "NetMic Sender").
 # Copy it to M4 (run on M4; only M4 → M2 ssh works):
-#   scp -r zs@192.168.1.2:Dev/Claude/LANMic/sender/build/NetMicSender.app /Applications/
+#   scp -r zs@192.168.18.8:Dev/Claude/LANMic/sender/build/NetMicSender.app /Applications/
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/sender/build/NetMicSender.app"

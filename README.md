@@ -45,7 +45,7 @@ scripts/install-driver.sh
 把 App 从 M2 拷到 M4（在 **M4** 上执行，把地址换成 M2 的 IP）：
 
 ```bash
-scp -r zs@192.168.1.2:Dev/Claude/LANMic/sender/build/NetMicSender.app /Applications/
+scp -r zs@192.168.18.8:Dev/Claude/LANMic/sender/build/NetMicSender.app /Applications/
 open /Applications/NetMicSender.app
 ```
 
@@ -87,7 +87,7 @@ App 的日志：`log stream --predicate 'subsystem == "com.netmic.sender"'`。
 不想用 App 时，M4 上也可以在终端里运行命令行版（麦克风权限会归到「终端」）：
 
 ```bash
-scp zs@192.168.1.2:Dev/Claude/LANMic/sender/.build/release/netmic-sender ~/netmic/   # 在 M4 上
+scp zs@192.168.18.8:Dev/Claude/LANMic/sender/.build/release/netmic-sender ~/netmic/   # 在 M4 上
 ~/netmic/netmic-sender --list-devices
 ~/netmic/netmic-sender --device "USB MIC" -v         # 名字的一部分或 UID
 ~/netmic/netmic-sender --tone 440 -v                 # 不用麦克风，发测试音
@@ -102,13 +102,13 @@ App 和命令行版都监听 UDP 47810，**同一时间只能运行一个**。
 所以改配置要重新安装。最方便的是安装时用 `--set` 覆盖：
 
 ```bash
-scripts/install-driver.sh --set TargetLatencyMs=40 --set SenderAddress=192.168.1.4
+scripts/install-driver.sh --set TargetLatencyMs=40 --set SenderAddress=192.168.18.6
 ```
 
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `DeviceName` | M4 Mic | 系统里显示的设备名 |
-| `SenderAddress` | 192.168.1.4 | 发送端（M4 有线网卡）的 IP，直连它，只走有线；设为空（`--set SenderAddress=`）= 广播自动发现 |
+| `SenderAddress` | 192.168.18.6 | 发送端（M4 有线网卡）的 IP，直连它，只走有线；设为空（`--set SenderAddress=`）= 广播自动发现 |
 | `Port` | 47810 | 发送端端口 |
 | `TargetLatencyMs` | 20 | 抗抖动缓冲（5–200 ms）。越大越不容易断，延迟也越大 |
 | `Channels` | 1 | 设为 2 时把单声道复制成立体声（个别只认立体声的应用） |
@@ -119,7 +119,7 @@ scripts/install-driver.sh --set TargetLatencyMs=40 --set SenderAddress=192.168.1
 有线局域网下，默认 20 ms 缓冲在一小时的测试里只有 1 次欠载（约 10 ms 静音）。Wi-Fi 的包会成批到达，还会丢包，
 同样的缓冲会断断续续。
 
-- **默认只走有线**：仓库默认配置 `SenderAddress=192.168.1.4`（M4 的有线 IP），驱动直接连它，不广播。
+- **默认只走有线**：仓库默认配置 `SenderAddress=192.168.18.6`（M4 的有线 IP），驱动直接连它，不广播。
   有线断开时 “M4 Mic” 是静音，有线恢复后几秒内自动接上。请在路由器里给 M4 的有线网卡固定这个 IP；
   IP 不同时安装时改掉：`scripts/install-driver.sh --set SenderAddress=<M4 有线 IP>`。
 - 改回广播自动发现：`scripts/install-driver.sh --set SenderAddress=`。这时驱动在所有网卡上找发送端，有线断开而
@@ -139,7 +139,7 @@ scripts/install-driver.sh --set TargetLatencyMs=40 --set SenderAddress=192.168.1
 2. 在 M2 上看驱动日志：`scripts/logs.sh`。
    - 每 10 秒的统计里 `packets` 一直不涨：M4 没有回应。先看 M4「系统设置 → 隐私与安全性 → 本地网络」里
      NetMic Sender 是否打开（被拒时 App 发不出任何包）；再确认 M4 有线网卡的 IP 还是 `SenderAddress`
-     （默认 192.168.1.4，变了就用 `--set SenderAddress=<新 IP>` 重新安装）。
+     （默认 192.168.18.6，变了就用 `--set SenderAddress=<新 IP>` 重新安装）。
    - 广播发现模式下反复出现 `found sender` 和 `silent for 5 s`：M4 回应了但没有音频，一般是 M4 的麦克风被别的程序占用
      或者没插好，看 App 的状态和电平条。
 3. App 状态是“正在发送”但电平条不动：麦克风选错了，或者 M4 上麦克风权限被拒（菜单里会有红字和打开设置的按钮）。

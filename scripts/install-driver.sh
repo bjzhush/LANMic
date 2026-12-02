@@ -7,7 +7,7 @@
 #
 # Default bundle: driver/build/NetMic.driver. --set overrides a NetMicConfig
 # entry for this install only (the bundle is copied, edited and re-signed), e.g.
-#   scripts/install-driver.sh --set SenderAddress=192.168.1.4 --set TargetLatencyMs=40
+#   scripts/install-driver.sh --set SenderAddress=192.168.18.6 --set TargetLatencyMs=40
 # Keys: DeviceName SenderAddress Token (strings), Port TargetLatencyMs Channels (integers).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

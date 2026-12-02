@@ -65,6 +65,9 @@ set_target_properties(NetMic PROPERTIES
   PREFIX ""
   SUFFIX ""
   MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_BINARY_DIR}/plist/Info.plist
+  # A changed plist alone does not relink, so POST_BUILD signing would not run and
+  # the bundle would keep a signature that no longer matches its Info.plist.
+  LINK_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/plist/Info.plist
 )
 
 # Ad-hoc signature by default; CODESIGN_IDENTITY="Apple Development: ..." to use a certificate.
